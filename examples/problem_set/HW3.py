@@ -3,6 +3,8 @@ import serdespy as sdp
 import numpy as np
 import scipy as sp
 import matplotlib.pyplot as plt
+import os
+os.makedirs("data", exist_ok=True)  # scripts save intermediate results here
 
 #% electrical loss parameters
 

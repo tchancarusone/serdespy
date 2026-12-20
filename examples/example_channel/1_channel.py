@@ -13,6 +13,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import skrf as rf
 import scipy as sp
+import os
+os.makedirs("data", exist_ok=True)  # scripts save intermediate results here
 
 #load in touchstone file containing s-params of 2m copper cable connector
 thru_file = "./Tp0_Tp5_28p5db_FQSFP_thru.s4p"

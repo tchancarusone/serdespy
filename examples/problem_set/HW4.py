@@ -3,6 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import skrf as rf
 import scipy as sp
+import os
+os.makedirs("data", exist_ok=True)  # scripts save intermediate results here
 
 f = np.load("./data/f.npy")
 w = np.load("./data/w.npy")

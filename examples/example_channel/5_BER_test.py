@@ -10,6 +10,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import skrf as rf
 import scipy as sp
+import os
+os.makedirs("data", exist_ok=True)  # scripts save intermediate results here
 
 #load data from previous files
 h = np.load("./data/h_thru.npy")

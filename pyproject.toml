@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "serdespy"
+version = "1.1.0"
+description = "Library for system-level SerDes modelling and simulation"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "Richard Barrie" },
+  { name = "Katherine Liang" },
+]
+maintainers = [{ name = "Tony Chan Carusone" }]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "matplotlib>=3.6",
+  "scikit-rf>=0.29",
+  "samplerate>=0.2",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Source = "https://github.com/tchancarusone/serdespy"
+
+[tool.setuptools]
+packages = ["serdespy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running end-to-end example scripts"]

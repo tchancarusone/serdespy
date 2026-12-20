@@ -183,7 +183,7 @@ class Transmitter:
         plt.show()
 
         #find impluse response of low-pass filter
-        h, t = sdp.freq2impulse(H,f)
+        h, t = freq2impulse(H,f)
 
         #plot impulse response of the low-pass filter 
         # plt.figure(dpi=800)

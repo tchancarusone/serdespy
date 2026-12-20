@@ -29,8 +29,14 @@ Includes functions and classes for time-domain model of serdes system
 - Forward Error Correction with Reed-Solomon Codes
 
 ## Setup
-Python 3.7+ required
-`pip install serdespy`
+Python 3.10+ required (tested on 3.10, 3.12 and 3.13 with NumPy 2).
+
+Until the fixed release is on PyPI, install from GitHub:
+
+`pip install git+https://github.com/tchancarusone/serdespy`
+
+## Testing
+`pip install -e ".[test]"` then `pytest -m "not slow"` for unit tests, or `pytest` to also run every problem-set script end to end (about 3 minutes).
 
 ## Examples
 The 'examples' directory contains some scripts and documentation on how to use serdespy. It contains 2 subdirectories:
