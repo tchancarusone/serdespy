@@ -2,47 +2,50 @@ from .reedsolo import RSCodec, ReedSolomonError
 import numpy as np
 from .signal import *
 
-#KP4 = RS (544, 514, 15)
-def RS_KP4():
-    return RSCodec(nsym = 30, nsize = 544, c_exp = 10 )
+from .rs_fast import ReedSolomon, RS_KR4, RS_KP4
 
-def RS_KR4():
-    #KR4 = RS(528,514)
-    return RSCodec(nsym = 14, nsize = 528, c_exp = 10 )
+# PAM4 Gray mapping used throughout serdespy: bits (b0, b1) -> symbol
+_GRAY_ENC = np.array([[0, 1], [3, 2]], dtype=np.uint8)            # _GRAY_ENC[b0, b1]
+_GRAY_DEC = np.array([[0, 0], [0, 1], [1, 1], [1, 0]], dtype=np.uint8)
+
+
+def RS_KR4_reference():
+    """Pure-Python reference codec for RS(528,514); slow, kept for testing."""
+    return RSCodec(nsym=14, nsize=528, c_exp=10)
+
+
+def RS_KP4_reference():
+    """Pure-Python reference codec for RS(544,514); slow, kept for testing."""
+    return RSCodec(nsym=30, nsize=544, c_exp=10)
+
 
 def bin_seq2int_seq(bin_seq):
-    
+    """Pack a bit sequence (MSB first) into 10-bit integer symbols."""
+    bin_seq = np.asarray(bin_seq)
     if bin_seq.size % 10 != 0:
         print('Error: bin_seq must have length divisible by 10')
         return False
-    
-    n_words = int(bin_seq.size/10)
+    words = bin_seq.reshape(-1, 10).astype(np.int64)
+    return words @ (1 << np.arange(9, -1, -1, dtype=np.int64))
 
-    d_len = n_words * 10
-
-    words = bin_seq.reshape((n_words,10))
-    
-    #return words
-
-    int_seq = np.zeros(n_words).astype(int)
-    
-    for i in range(n_words):
-        int_seq[i] = bin2int(words[i])
-    
-    return int_seq
 
 def int_seq2bin_seq(int_seq):
-    
-    n_words = int_seq.size
-    
-    words_out = np.zeros((n_words,10),dtype = np.uint8)
-    
-    for i in range(n_words):
-        words_out[i] = int2bin(int_seq[i])
-    
-    bin_seq = np.ndarray.flatten(words_out)
-    
-    return bin_seq
+    """Unpack 10-bit integer symbols into a bit sequence (MSB first)."""
+    int_seq = np.asarray(int_seq, dtype=np.int64).ravel()
+    shifts = np.arange(9, -1, -1, dtype=np.int64)
+    return ((int_seq[:, None] >> shifts) & 1).astype(np.uint8).ravel()
+
+
+def bits_to_pam4_gray(bits):
+    """Map bit pairs (b0, b1) to Gray-coded PAM4 symbols 0..3."""
+    b = np.asarray(bits, dtype=np.int64).reshape(-1, 2)
+    return _GRAY_ENC[b[:, 0], b[:, 1]]
+
+
+def pam4_gray_to_bits(symbols):
+    """Inverse of bits_to_pam4_gray."""
+    return _GRAY_DEC[np.asarray(symbols, dtype=np.int64)].ravel()
+
 
 def bin2int(x):
     x = [int(v) for v in x]
@@ -82,46 +85,25 @@ def int2bin(x):
     y[9] = r // 1
     return y
 
-def rs_encode(bin_seq, encoder, pam4 = True):
-    
-    #format data into 10-bit words
+def rs_encode(bin_seq, encoder, pam4=True):
+    """RS-encode a bit sequence; returns bits, or Gray PAM4 symbols if pam4."""
     data_in_int = bin_seq2int_seq(bin_seq)
-
-    #encode_data
-    data_in_enc_int = np.array(encoder.encode(data_in_int))
-
-    #convert back to binary sequence
-    data_in_enc = int_seq2bin_seq(data_in_enc_int)
-
+    data_in_enc = int_seq2bin_seq(np.asarray(encoder.encode(data_in_int)))
     if pam4:
-        #convert into pam4 symbols
-        len_symbols_enc = int(data_in_enc.size/2)
-    
-        data_in_enc_reshape = np.reshape(data_in_enc,(2,len_symbols_enc) , order = 'F')
-    
-        symbols_in_enc = np.zeros(len_symbols_enc,dtype = np.uint8)
-    
-        for i in range(len_symbols_enc):
-            symbols_in_enc[i] = grey_encode(data_in_enc_reshape[:,i])
-        
-        return symbols_in_enc
-    
+        return bits_to_pam4_gray(data_in_enc).astype(np.uint8)
     return data_in_enc
 
-def rs_decode(symbols_out_enc, encoder, pam4 = True):
-    
-    if pam4:
-        data_out_enc = np.zeros(symbols_out_enc.size*2,dtype = np.uint8)
-        
-        for i in range(symbols_out_enc.size):
-            data_out_enc[i*2:i*2+2] = grey_decode(symbols_out_enc[i])
-    else:
-        data_out_enc = symbols_out_enc
 
+def rs_decode(symbols_out_enc, encoder, pam4=True):
+    """Decode bits (or Gray PAM4 symbols if pam4); returns the message bits.
+
+    Uncorrectable codewords are passed through uncorrected, as before.
+    For per-codeword success flags use encoder.decode_batch.
+    """
+    if pam4:
+        data_out_enc = pam4_gray_to_bits(symbols_out_enc)
+    else:
+        data_out_enc = np.asarray(symbols_out_enc)
     data_out_enc_int = bin_seq2int_seq(data_out_enc)
-    
-    data_out_int = np.array(encoder.decode(data_out_enc_int)[0])
-    
-    data_out = int_seq2bin_seq(data_out_int)
-    
-    return data_out
+    data_out_int = np.asarray(encoder.decode(data_out_enc_int)[0])
+    return int_seq2bin_seq(data_out_int)
