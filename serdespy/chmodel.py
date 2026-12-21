@@ -29,7 +29,7 @@ def rlgc (r,l,g,c,d,f):
     C = np.divide(np.sinh(gammad),z0)
     D = A
     
-    s = np.zeros((f.size,2,2),dtype=np.complex_)
+    s = np.zeros((f.size,2,2),dtype=np.complex128)
     s[:,0,0] = A
     s[:,0,1] = B   
     s[:,1,0] = C
@@ -44,7 +44,7 @@ def impedance (z):
     #for the network at frequency f[n]
     
     l = z.size
-    s = np.zeros((l,2,2),dtype=np.complex_)
+    s = np.zeros((l,2,2),dtype=np.complex128)
     s[:,0,0] = np.ones(l)
     s[:,0,1] = z   
     s[:,1,0] = np.zeros(l)
@@ -58,7 +58,7 @@ def admittance (y):
     #for the network at frequency f[n]
     
     l = y.size
-    s = np.zeros((l,2,2),dtype=np.complex_)
+    s = np.zeros((l,2,2),dtype=np.complex128)
     s[:,0,0] = np.ones(l)
     s[:,0,1] = np.zeros(l)
     s[:,1,0] = y
@@ -72,7 +72,7 @@ def shunt_cap(c,w):
     #for the network at frequency f[n]
     
     l = w.size
-    s = np.zeros((l,2,2),dtype=np.complex_)
+    s = np.zeros((l,2,2),dtype=np.complex128)
     s[:,0,0] = np.ones(l)
     s[:,0,1] = np.zeros(l)  
     s[:,1,0] = (c*w)
@@ -87,7 +87,7 @@ def series_cap(c,w):
     #for the network at frequency f[n]
 
     l = c.size
-    s = np.zeros((l,2,2),dtype=np.complex_)
+    s = np.zeros((l,2,2),dtype=np.complex128)
     s[:,0,0] = np.ones(l)
     s[:,0,1] = 1/(c*w)
     s[:,1,0] = np.zeros(l)
@@ -135,7 +135,7 @@ def sparam(s11,s12,s21,s22,z0,f):
     #Returns a structure containing the 2-port A,B,C,D matrix entries
     #at the frequencies in f: s.A, s.B, s.C, s.D
     
-    s = np.zeros((f.size,2,2),dtype=np.complex_)
+    s = np.zeros((f.size,2,2),dtype=np.complex128)
     
     s[:,0,0] = (1 + s11 - s22 - (s11*s22 - s12*s21))/(2*s21);
     s[:,0,1] = (z0*(1+s11 + s22 + (s11*s22 - s12*s21)))/(2*s21);

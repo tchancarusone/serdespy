@@ -53,6 +53,8 @@ for i in range(len(next_files)):
 
 #%%% Plot magnitude response of crosstalk and thru channel
 import matplotlib.patches as mpatches
+import os
+os.makedirs("data", exist_ok=True)  # scripts save intermediate results here
 
 plt.figure(dpi = 1200)
 

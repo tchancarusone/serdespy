@@ -45,6 +45,7 @@ def int_seq2bin_seq(int_seq):
     return bin_seq
 
 def bin2int(x):
+    x = [int(v) for v in x]
     y = 0
     y += x[0]*512
     y += x[1]*256
