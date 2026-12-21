@@ -35,6 +35,20 @@ Until the fixed release is on PyPI, install from GitHub:
 
 `pip install git+https://github.com/tchancarusone/serdespy`
 
+## Fast Reed-Solomon FEC
+`sdp.RS_KR4()` and `sdp.RS_KP4()` return a vectorized codec for the IEEE 802.3 Clause 91
+codes RS(528,514) and RS(544,514). Work in batches for Monte Carlo studies:
+
+```python
+kp4 = sdp.RS_KP4()
+cw = kp4.encode_batch(msgs)                  # (B, 514) symbols -> (B, 544)
+msgs_hat, ok, n_corrected = kp4.decode_batch(received)
+```
+
+`ok` is False for words the decoder detects as uncorrectable (they are passed through
+unchanged). Because the code is linear, you can transmit the all-zeros codeword and decode
+error patterns directly, which is fastest. `rs_encode` / `rs_decode` keep working as before.
+
 ## Testing
 `pip install -e ".[test]"` then `pytest -m "not slow"` for unit tests, or `pytest` to also run every problem-set script end to end (about 3 minutes).
 

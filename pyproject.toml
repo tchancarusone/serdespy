@@ -31,7 +31,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = ["pytest>=7", "galois>=0.4"]
 
 [project.urls]
 Source = "https://github.com/tchancarusone/serdespy"
